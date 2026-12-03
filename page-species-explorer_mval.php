@@ -206,6 +206,5 @@
 <?php get_footer(); ?>
 
 <script type="module" src="<?php echo get_template_directory_uri(); ?>/VAL_Data_Explorers/js/localSiteConfig.js">/*THIS SCRIPT MUST COME FIRST*/</script>
-<script src="https://<?php echo get_val_server_name(); ?>/VAL_Data_Explorers/js/freshworks.js" type="module"></script>
 <script src="https://<?php echo get_val_server_name(); ?>/VAL_Data_Explorers/js/gbif_auto_complete.js" type="module"></script>
 <script src="https://<?php echo get_val_server_name(); ?>/VAL_Data_Explorers/js/gbif_species_results.js" type="module"></script>
