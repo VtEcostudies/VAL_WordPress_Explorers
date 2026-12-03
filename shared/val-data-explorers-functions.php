@@ -8,25 +8,15 @@
 		require_once get_template_directory() . '/VAL_Data_Explorers/val-data-explorers-functions.php';
 
 	This is the block that used to sit in the theme's functions.php between "BEGIN Changes for GBIF and VAL Data
-	Explorers" and "END Changes for GBIF and VAL Data Explorers", unchanged: as in the val theme on WP Engine (val and
-	vcevaldev, checked 2026-12-03). Each piece is skipped when the theme
+	Explorers" and "END Changes for GBIF and VAL Data Explorers": as in the val theme on WP Engine (val and vcevaldev,
+	checked 2026-12-03), less its gbif_dedicated_stylesheet hook (removed 2026-12-03). That enqueued the theme's
+	css/gbif-data-styles.css, which does not exist, so every page requested it and got a 404. The explorer templates
+	load vtatlasoflife.org's gbif-data-styles.css themselves. Each piece is skipped when the theme
 	already defines it, so loading this while functions.php still has that block does nothing - no "cannot
 	redeclare" error and no second filter. Delete the block from functions.php after adding the line above.
 	(The other way round fails: with the require_once BEFORE the block, PHP stops at the block's duplicate
 	function with a fatal error.)
 */
-
-/*
-	A stylesheet for the explorers from the theme's css/ folder. NOTE: the val theme has no css/gbif-data-styles.css
-	(checked 2026-12-03), so this request is a 404 on every page. Kept so nothing changes until that is decided; the
-	explorer templates load vtatlasoflife.org's copy of the file themselves.
-*/
-if (!function_exists('gbif_dedicated_stylesheet')) {
-  function gbif_dedicated_stylesheet() {
-      wp_enqueue_style('dadra-style', get_stylesheet_directory_uri().'/css/gbif-data-styles.css');
-  }
-  add_action('wp_enqueue_scripts', 'gbif_dedicated_stylesheet');
-}
 
 /*
 	Page templates for the data explorers live in the theme's VAL_Data_Explorers/ folder, not its root.
