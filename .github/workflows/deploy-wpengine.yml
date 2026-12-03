@@ -59,6 +59,10 @@ jobs:
           cp -a "$SITE/." build/
           find build -type f | sort
 
+      # The action's own PHP_LINT is no longer supported as of v4, so lint here: any error stops the deploy
+      - name: Lint PHP
+        run: find build -name '*.php' -print0 | xargs -0 -n1 php -l
+
       - name: Deploy
         uses: wpengine/github-action-wpe-site-deploy@v4
         with:
@@ -66,5 +70,4 @@ jobs:
           WPE_ENV: ${{ steps.target.outputs.wpe_env }}
           SRC_PATH: build/
           REMOTE_PATH: ${{ steps.target.outputs.remote_path }}
-          PHP_LINT: TRUE
           CACHE_CLEAR: TRUE
