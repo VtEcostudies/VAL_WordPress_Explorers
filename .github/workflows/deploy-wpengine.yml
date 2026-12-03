@@ -1,0 +1,70 @@
+name: Deploy to WP Engine
+
+# Deploys this repo's WordPress content into a theme's VAL_Data_Explorers/ folder on WP Engine: shared/ plus the
+# site's own folder (the site's file wins when both have one), PHP linted first, cache cleared after. Nothing on
+# the server is deleted: rsync only adds and updates files.
+#
+#   - A push to main that changes shared/ or val/ deploys to VAL dev (WP Engine environment vcevaldev, whose
+#     templates load the explorers from staging.vtatlasoflife.org).
+#   - VAL live (environment val) deploys only by hand: Actions > Deploy to WP Engine > Run workflow > val-live.
+#   - MVAL (mval/) is on hold until MVAL provides support funds. To add it, give it targets below
+#     (WP Engine environments mvaldev and mval, theme mval) and add mval/** to the push paths if wanted.
+#
+# Secret WPE_SSHG_KEY_PRIVATE: an ED25519 key without a passphrase whose public half is in the WP Engine User
+# Portal (profile icon > SSH Keys). See README.md.
+
+on:
+  push:
+    branches: [main]
+    paths: ['shared/**', 'val/**']
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Where to deploy'
+        type: choice
+        options: [val-dev, val-live]
+        default: val-dev
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    # one deploy at a time per target; a push deploys to val-dev
+    concurrency: wpengine-${{ inputs.target || 'val-dev' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Choose the WP Engine environment
+        id: target
+        env:
+          TARGET: ${{ inputs.target || 'val-dev' }}
+        run: |
+          case "$TARGET" in
+            val-dev)  SITE="val"; WPE_ENV="vcevaldev"; THEME="val" ;;
+            val-live) SITE="val"; WPE_ENV="val";       THEME="val" ;;
+            *) echo "Unknown target $TARGET"; exit 1 ;;
+          esac
+          {
+            echo "site=$SITE"
+            echo "wpe_env=$WPE_ENV"
+            echo "remote_path=wp-content/themes/$THEME/VAL_Data_Explorers/"
+          } >> "$GITHUB_OUTPUT"
+          echo "Deploying shared/ + $SITE/ to $WPE_ENV:wp-content/themes/$THEME/VAL_Data_Explorers/"
+
+      - name: Assemble shared/ + the site's folder
+        env:
+          SITE: ${{ steps.target.outputs.site }}
+        run: |
+          mkdir build
+          cp -a shared/. build/
+          cp -a "$SITE/." build/
+          find build -type f | sort
+
+      - name: Deploy
+        uses: wpengine/github-action-wpe-site-deploy@v4
+        with:
+          WPE_SSHG_KEY_PRIVATE: ${{ secrets.WPE_SSHG_KEY_PRIVATE }}
+          WPE_ENV: ${{ steps.target.outputs.wpe_env }}
+          SRC_PATH: build/
+          REMOTE_PATH: ${{ steps.target.outputs.remote_path }}
+          PHP_LINT: TRUE
+          CACHE_CLEAR: TRUE
