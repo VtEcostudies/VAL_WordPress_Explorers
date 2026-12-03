@@ -66,5 +66,21 @@ come after the block while both exist.
 
 ## Deploying
 
-Copy `shared/` and then the site's folder into the theme's `VAL_Data_Explorers/` folder (SFTP to WP Engine for
-now), keeping the subfolders (`js/`).
+GitHub Actions deploys with WP Engine's official action (`.github/workflows/deploy-wpengine.yml`): it assembles
+`shared/` plus the site's folder, lints the PHP, rsyncs it into the theme's `VAL_Data_Explorers/` folder and clears
+WP Engine's cache. It never deletes files on the server.
+
+| Target | WP Engine environment | When |
+|--------|-----------------------|------|
+| `val-dev` | `vcevaldev` (loads the explorers from staging.vtatlasoflife.org) | every push to `main` that changes `shared/` or `val/`, or by hand |
+| `val-live` | `val` | by hand only: Actions > Deploy to WP Engine > Run workflow > `val-live` |
+| MVAL | `mvaldev`, `mval` | not set up: on hold until MVAL provides support funds |
+
+The action logs in through WP Engine's SSH Gateway with the repo secret `WPE_SSHG_KEY_PRIVATE`, an ED25519 key
+without a passphrase. Its public half is in the WP Engine User Portal (profile icon > SSH Keys), on Jason Loomis's
+user, so it works on every environment that user can reach. The same key gives a shell for checking a deploy:
+`ssh -i ~/.ssh/wpengine_val_deploy_ed25519 -o IdentitiesOnly=yes vcevaldev@vcevaldev.ssh.wpengine.net`
+(files are under `/sites/vcevaldev/`; WP-CLI works, git does not).
+
+By hand, without the action: copy `shared/` and then the site's folder into the theme's `VAL_Data_Explorers/`
+folder, keeping the subfolders (`js/`).
