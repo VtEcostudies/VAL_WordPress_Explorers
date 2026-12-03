@@ -1,65 +1,47 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <meta name="referrer" content="no-referrer" />
-  
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-iYQeCzEYFbKjA/T2uDLTpkwGzCiq6soy8tYaI1GyVh/UjpbCx/TYkiZhlZB6+fzT" crossorigin="anonymous">
-	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
-  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.1/css/jquery.dataTables.min.css" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.1/css/dataTables.bootstrap5.min.css" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.4.0/css/responsive.bootstrap.min.css" crossorigin="anonymous">
+<?php
+/*
+	Template Name: Species Explorer
+*/
+?>
 
-  <link rel="stylesheet" href="https://vtatlasoflife.org/VAL_Data_Explorers/css/local-data-styles.css">
+<?php get_header(); the_post(); ?>
+<meta name="robots" content="noindex, nofollow">
 
-  <script src="https://code.jquery.com/jquery-3.6.3.min.js" integrity="sha256-pvPw+upLPUjgMXY0G+8O0xUf+/Im1MZjXxxgOcBQBXU=" crossorigin="anonymous"></script>
-  <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js" integrity="sha256-lSjKY0/srUM9BE3dPm+c4fBo1dky2v27Gdjm2uoZaL0=" crossorigin="anonymous"></script>
-  <script src="https://cdn.datatables.net/1.13.1/js/jquery.dataTables.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script src="https://cdn.datatables.net/1.13.1/js/dataTables.bootstrap5.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script src="https://cdn.datatables.net/responsive/2.4.0/js/dataTables.responsive.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script src="https://cdn.datatables.net/responsive/2.4.0/js/responsive.bootstrap.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.1/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-iYQeCzEYFbKjA/T2uDLTpkwGzCiq6soy8tYaI1GyVh/UjpbCx/TYkiZhlZB6+fzT" crossorigin="anonymous">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css" rel="stylesheet">
 
-	<script type="module" src="./js/localSiteConfig.js">/*THIS SCRIPT MUST COME FIRST*/</script>
-  <script type="module" src="https://vtatlasoflife.org/VAL_Data_Explorers/js/gbif_auto_complete.js"></script>
-  <script type="module" src="https://vtatlasoflife.org/VAL_Data_Explorers/js/gbif_species_results.js"></script>
+<link href="https://<?php echo get_val_server_name(); ?>/VAL_Data_Explorers/css/gbif-data-styles.css" rel="stylesheet">
+<link href="https://<?php echo get_val_server_name(); ?>/VAL_Data_Explorers/css/species-explorer.css" rel="stylesheet">
+<link href="https://<?php echo get_val_server_name(); ?>/VAL_Web_Utilities/css/infoPopup.css" rel="stylesheet">
+<link href="https://<?php echo get_val_server_name(); ?>/VAL_Web_Utilities/css/imageOverlay.css" rel="stylesheet">
 
-<script language="Javascript">
-    var info_on = false;
-    function showInfo(text=false, button=false) {
-      document.getElementById("information-overlay").style.display = 'flex';
-      if (!button) {document.getElementById("information-button").style.display = 'none'}
-      if (text) {document.getElementById("information-content").innerText = text;}
-      info_on = true;
-    }
-    function hideInfo() {
-      document.getElementById("information-overlay").style.display = 'none';
-      info_on = false;
-    }
-    function toggleInfo(text=false, button=true) {
-      var eleTxt = document.getElementById("information-content");
-      if (!button) {document.getElementById("information-button").style.display = 'none';}
-      else {document.getElementById("information-button").style.display = 'block';}
-      if (eleTxt) {
-        if (!info_on || `${text}` != `${eleTxt.innerText}`) {showInfo(text);} else {hideInfo();}
-      } else {console.log(`No element with id 'information-content'`); }
-    }
-  </script>
-</head>
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.1/css/jquery.dataTables.min.css" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.1/css/dataTables.bootstrap5.min.css" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.4.0/css/responsive.bootstrap.min.css" crossorigin="anonymous">
 
-<body class="page-template-page-species-explorer-2022">
+<script src="https://code.jquery.com/jquery-3.6.3.min.js" integrity="sha256-pvPw+upLPUjgMXY0G+8O0xUf+/Im1MZjXxxgOcBQBXU=" crossorigin="anonymous"></script>
+<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js" integrity="sha256-lSjKY0/srUM9BE3dPm+c4fBo1dky2v27Gdjm2uoZaL0=" crossorigin="anonymous"></script>
+<script src="https://cdn.datatables.net/1.13.1/js/jquery.dataTables.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdn.datatables.net/1.13.1/js/dataTables.bootstrap5.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdn.datatables.net/responsive/2.4.0/js/dataTables.responsive.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdn.datatables.net/responsive/2.4.0/js/responsive.bootstrap.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
-  <a href="_index.html">Home</a>
-  <select id="siteSelect"></select>
+<?php
+  $image_object = get_field('hero-img');
+  $image_size = 'hero';
+  $image_url = $image_object['sizes'][$image_size];
+?>
 
-  <section class="hero">
+  <section class="hero data-explorer-hero" style="background-image: url(<?php echo $image_url; ?>)">
 
   	<div class="content">
 
       <div class="hero-header-info-icon">
-  		  <h2 id="species-title" style="display: inline-block;">Species Explorer</h2>
-        <a id="species-info" href="#" onclick="toggleInfo('The Species Explorer does a full text search of the Atlas Species Checklist on GBIF. Text is searched against Scientific Name, Common Name, and Species Description.', true);"
-          style="display: inline-block; vertical-align: top;">
-          <i class="fa fa-info-circle"></i>
-        </a>
+        <h1>
+          <?php the_field('heading-1'); ?>
+          <span class='dadra-tooltip' data-tippy-content="The Species Explorer does a full text search of the Atlas Species Checklist on GBIF. Text is searched against Scientific Name, Common Name, and Species Description."><i class="fa fa-info-circle" aria-hidden="true"></i></span>
+        </h1>
       </div>
 
   		<form id="searchform" onsubmit="return false;" >
@@ -72,16 +54,11 @@
           placeholder="Search the Atlas..."
           onClick="this.setSelectionRange(0, this.value.length)"
           />
-         <!-- Note: the onClick function is not used -->
   			<datalist id="gbif_autocomplete_list"></datalist>
 
   			<div class="searchsubmit-wrap">
   				<button id="results_search_button">
-  					<!--<i class="far fa-search"></i>
-						font awesome has made it very difficult to include v4 icons
-						use this html unicode glyph instead (https://stackoverflow.com/questions/12036038/is-there-unicode-glyph-symbol-to-represent-search)
-					-->
-					&#x1F50E;&#xFE0E;
+  					<i class="far fa-search"></i>
   				</button>
   			</div>
 
@@ -93,7 +70,7 @@
 
   </section>
 
-  <section class="results">
+  <section>
 
   	<div class="container species-display">
 
@@ -118,6 +95,7 @@
                 <option value="SPECIES">Species</option>
                 <option value="SUBSPECIES">Subspecies</option>
                 <option value="VARIETY">Variety</option>
+                <option value="FORM">Form</option>
               </select>
             </li>
             <li id="compare-list" class="page-item page-list">
@@ -126,11 +104,10 @@
                 <option value="ALL">All</option>
                 <option value="ACCEPTED">Accepted</option>
                 <option value="SYNONYM">Synonym</option>
-                <option value="MISAPPLIED">Misapplied</option>
                 <option value="DOUBTFUL">Doubtful</option>
                 <option value="HOMOTYPIC_SYNONYM">Homotypic Synonym</option>
                 <option value="HETEROTYPIC_SYNONYM">Heterotypic Synonym</option>
-                <option value="PROPARTE_SYNONYM">Proparte Synonym</option>
+                <option value="PROPARTE_SYNONYM">Proparte Synonnym</option>
               </select>
             </li>
             <li id="compare-list" class="page-item page-list">
@@ -158,7 +135,7 @@
 
         <div class="col-lg-3 col-md-6 col-xs-12">
           <ul class="pagination">
-            <li id="page-first" name="page-first" class="page-item"><a class="page-link">First</a></li>
+          <li id="page-first" name="page-first" class="page-item"><a class="page-link">First</a></li>
             <li id="page-prev" name="page-prev" class="page-item"><a class="page-link">Prev</a></li>
             <li class="page-item"><a id="page-number" name="page-number" class="page-link">Page 1</a></li>
             <li id="page-next" name="page-next" class="page-item"><a class="page-link">Next</a></li>
@@ -184,20 +161,13 @@
           </a>
         </div>
 
-      </div> <!-- end main row -->
+      </div>
 
       <div class="centered-text">
           <label id="download-progress" class="download-progress">Downloading...</label>
       </div>
 
       <div id="download-overlay"></div>
-
-      <div id="information-overlay">
-        <p id="information-content" onclick="hideInfo();">
-          Click Scientific Name to list all its child taxa.
-        </p>
-        <button class="btn btn-primary" id="information-button" onclick="hideInfo();">Ok</button>
-      </div>
 
       <div class="row" id="species-results">
         <div class="col-lg-12">
@@ -226,6 +196,7 @@
 
   </section>
 
-</body>
+<?php get_footer(); ?>
 
-</html>
+<script src="https://<?php echo get_val_server_name(); ?>/VAL_Data_Explorers/js/gbif_auto_complete.js" type="module"></script>
+<script src="https://<?php echo get_val_server_name(); ?>/VAL_Data_Explorers/js/gbif_species_results.js" type="module"></script>
