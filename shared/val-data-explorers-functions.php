@@ -75,3 +75,42 @@ if (!function_exists('get_val_server_name')) {
   }
   add_action('wp', 'get_val_server_name');
 }
+
+/*
+	Let the GBIF explorer pages take ?year=YYYY or ?year=YYYY,YYYY. WordPress reads 'year' as a date-archive filter,
+	so /gbif-explorer/?year=2000,2020 looks for that page published in that year, finds none and returns 404. The
+	occurrence and literature widgets read 'year' from the address bar themselves and write it back as visitors
+	filter, so links copied from these pages carry it. On pages using our occurrence or literature templates, by
+	template or by slug, drop 'year' from WordPress's query; the address bar keeps it for the widget.
+ * @param array $vars The query variables WordPress parsed from the request.
+ * @return array The variables, without 'year' on our explorer pages.
+ */
+if (!function_exists('val_explorers_allow_year_param')) {
+  function val_explorers_allow_year_param($vars) {
+
+    if (!isset($vars['year'])) {
+      return $vars;
+    }
+
+    $explorer_templates = array('page-data-explorer.php', 'page-lit-explorer.php');
+
+    $page = null;
+    if (!empty($vars['pagename'])) {
+      $page = get_page_by_path($vars['pagename']);
+    } elseif (!empty($vars['page_id'])) {
+      $page = get_post((int) $vars['page_id']);
+    }
+    if (!$page) {
+      return $vars;
+    }
+
+    $template = basename((string) get_page_template_slug($page)); // custom template, e.g. VAL_Data_Explorers/page-data-explorer.php
+    $by_slug = 'page-' . $page->post_name . '.php';                // or page-{slug}.php from the template hierarchy
+    if (in_array($template, $explorer_templates, true) || in_array($by_slug, $explorer_templates, true)) {
+      unset($vars['year']);
+    }
+
+    return $vars;
+  }
+  add_filter('request', 'val_explorers_allow_year_param');
+}
